@@ -1,19 +1,31 @@
-![Watchpost · Telegram bot](cover.png)
+<p align="center"><img src="cover.png" width="480" alt="Watchpost"></p>
 
-# Watchpost
+<p align="center"><strong>Follow new stable GitHub releases from a private Telegram chat.</strong></p>
 
-Follow stable GitHub releases from a private Telegram chat. Watchpost saves the current release ID in SQLite when you subscribe. Every 15 minutes it checks the latest release and sends a link if the ID has changed.
+<p align="center">Python 3.11+ · Telegram · GitHub API</p>
 
-## Try it offline
+<p align="center"><a href="#quick-start">Quick start</a> &nbsp; · &nbsp; <a href="#screenshots">Screenshots</a> &nbsp; · &nbsp; <a href="README.ru.md">Русский</a></p>
 
-Run with Python 3.11+ from this directory. The demo uses two fictional releases, an in-memory database and no network.
+![Follow studio/atlas at v1.0, then get the link when the example feed reaches v1.1.](media/demo.gif)
 
-```console
-$ python watchpost.py --demo
-Watching studio/atlas from v1.0
-studio/atlas · v1.1
-https://example.org/releases/v1.1
+*Illustrated replay of local sample data.* Follow studio/atlas at v1.0, then get the link when the example feed reaches v1.1.
+
+## Quick start
+
+Run from the repository root with Python 3.11 or later. Only the standard library is needed.
+
+```sh
+python watchpost.py --demo
 ```
+
+## Screenshots
+
+<a href="media/terminal.png"><img width="49%" src="media/terminal.png" alt="Local command output"></a>
+<a href="media/result.png"><img width="49%" src="media/result.png" alt="Final replay step"></a>
+
+The first image shows formatted output from a local run. The second shows the last step of the replay.
+
+Open [media/replay.html](media/replay.html) locally to move through the example with the arrow keys. This walkthrough uses fixed data and makes no network requests.
 
 ## Connect Telegram
 
@@ -22,15 +34,21 @@ https://example.org/releases/v1.1
 3. Run `python watchpost.py` and keep the process running. Use one instance per token with long polling and no webhook.
 4. Send `/watch cli/cli` in your private chat. Use `/list` to see subscriptions and `/remove cli/cli` to unsubscribe.
 
-Only commands from the configured owner in their private chat are processed. Use a separate working directory per owner. The local file `watchpost.db` stores repository names and release IDs.
+The bot checks for new stable releases every 15 minutes. The bot checks for new stable releases every 15 minutes. Only commands from the configured owner in their private chat are processed. Use a separate working directory per owner. The local file `watchpost.db` stores repository names and release IDs.
 
-## Delivery behavior
+### Delivery behavior
 
 - Up to eight public repositories with an existing stable release. GitHub requests are anonymous and share the IP rate limit.
 - Only the latest release at poll time is reported. Intermediate releases can be missed.
 - Failed sends leave the previous ID in place for a retry. A crash between sending and saving can produce a duplicate.
-- Run `python -m unittest -v` for offline tests. The retry test deliberately logs a simulated OSError.
 
-## По-русски
+## Tests
 
-Личный бот для отслеживания релизов GitHub. Для демонстрации запусти `python watchpost.py --demo`. Для реальных уведомлений создай бота через @BotFather, задай переменные окружения `BOT_TOKEN` и `OWNER_ID` (твой числовой ID в Telegram), запусти `python watchpost.py` и отправь боту `/watch cli/cli`. Бот проверяет последний стабильный релиз каждые 15 минут, пока работает процесс.
+Run `python -m unittest -v` from the repository root. [View tests](test_watchpost.py)
+
+**Covered scenarios**
+Subscription removal, input validation, duplicate suppression and failed delivery.
+
+---
+
+[All projects](https://github.com/Sheggi46) · [Source](watchpost.py) · [Report an issue](https://github.com/Sheggi46/watchpost/issues)

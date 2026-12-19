@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Watchpost • Sample run</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101324;color:#f8f6ff;font:18px/1.45 "Segoe UI",sans-serif}
+main{width:min(100%,960px);margin:auto;padding:28px 40px 32px;background:radial-gradient(ellipse at top right,var(--tint),transparent 65%),#12152a;min-height:510px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{height:44px;font-weight:700;font-size:25px;letter-spacing:-.7px}
+header span{display:flex;align-items:center;gap:13px}
+header i{background:var(--ink);height:22px;width:22px;clip-path:polygon(35% 0,65% 0,65% 24%,78% 24%,78% 35%,100% 35%,100% 65%,78% 65%,78% 76%,65% 76%,65% 100%,35% 100%,35% 76%,22% 76%,22% 65%,0 65%,0 35%,22% 35%,22% 24%,35% 24%)}
+small,code,button{font:16px/1.45 Consolas,monospace;letter-spacing:0}
+small{color:#c3c6e0}
+article{display:grid;grid-template-columns:37% 1fr;gap:22px;align-items:center;min-height:346px}
+h1{font-size:38px;line-height:1.07;letter-spacing:-1.3px;margin:12px 0 16px}
+p{color:#d1d5ec;font-size:20px;margin:0;max-width:290px}
+em{font:700 17px Consolas,monospace;color:var(--ink)}
+aside{background:#1c213b;border:1px solid #525774;border-radius:20px;overflow:hidden;box-shadow:0 12px 25px #070d2026}
+section{padding:22px 24px;min-height:220px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+h2{font-size:17px;font-weight:600;background:#ffffff09;margin:0;padding:14px 24px;border-bottom:1px solid #444967;color:#dde2f9}
+.row{font-size:18px;line-height:1.4;padding:7px 0;border-bottom:1px solid #ffffff19}
+b{color:var(--ink)}.out,.in{max-width:95%;padding:12px 17px;border-radius:16px;white-space:pre-line;overflow-wrap:anywhere}
+.out{align-self:flex-end;background:var(--ink);color:#15162a;border-bottom-right-radius:3px}
+.in{align-self:flex-start;background:#333c5e;border-bottom-left-radius:3px}
+code{font-size:18px;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+footer{padding-top:12px}
+nav{display:flex;gap:7px;flex:1}
+button{color:white;background:#2e3556;border:1px solid #555d80;border-radius:10px;padding:8px 15px;cursor:pointer}
+nav button{flex:1;padding:12px 0;border:none;background:none;display:flex}
+nav button:before{content:'';height:5px;width:100%;border-radius:8px;background:#484e6e}
+nav button.active:before{background:var(--ink)}
+button:focus-visible{outline:3px solid white}
+#next{color:#141429;background:var(--ink);border-color:transparent;font-weight:bold}
+.bar{display:inline-block;background:var(--ink);height:11px;border-radius:3px}
+@media(max-width:720px){main{padding:20px}article{display:block}aside{margin:22px 0}article>div{padding-top:20px}p{max-width:none}h1{font-size:30px}small{font-size:14px}section{padding:16px}.row,code{font-size:15px}footer{gap:7px}button{padding:8px}header{font-size:21px}}
+</style>
+<main>
+<header><span><i></i>Watchpost</span><small>Offline replay</small></header>
+<article aria-live="polite">
+<div><em></em><h1></h1><p></p></div>
+<aside><h2></h2><section></section></aside>
+</article>
+<footer><button id="prev" aria-label="Previous step">←</button><nav aria-label="Steps"></nav><button id="next">Next →</button></footer>
+</main>
+<script>
+const [accent,steps]=["#ffaaa4",[["Follow a repo","A private chat command starts the subscription.","Owner   /   Telegram example","<div class=\"out\">/watch studio/atlas</div><div class=\"in\">Watching studio/atlas from v1.0</div>"],["Remember the ID","The first release becomes the baseline in SQLite.","Subscription   /   Sample data","<div class=\"row\"><span>Repository</span><b>studio/atlas</b></div><div class=\"row\"><span>Current tag</span><b>v1.0</b></div><div class=\"row\"><span>Release ID</span><b>1</b></div>"],["Spot a new release","The next check finds a different release ID.","GitHub   /   Sample response","<div class=\"row\"><span>Saved ID</span><b>1</b></div><div class=\"row\"><span>Latest ID</span><b>2</b></div><div class=\"row\"><span>Latest tag</span><b>v1.1</b></div>"],["Get the link","The bot sends the tag and release URL, then saves the new ID.","Notification   /   Offline example","<div class=\"in\">studio/atlas · v1.1<br>https://example.org/releases/v1.1</div>"]]]
+const el=s=>document.querySelector(s)
+document.body.style.cssText='--ink:'+accent+';--tint:'+accent+'33'
+let index=0
+function show(i){
+  index=(i+steps.length)%steps.length
+  const [title,description,label,content]=steps[index]
+  el('em').textContent='0'+(index+1)+' / 0'+steps.length
+  el('h1').textContent=title
+  el('p').textContent=description
+  el('h2').textContent=label
+  el('section').innerHTML=content
+  el('#next').textContent=index===steps.length-1?'Replay ↻':'Next →'
+  document.querySelectorAll('nav button').forEach((btn,j)=>{
+    btn.classList.toggle('active',j<=index)
+    btn.setAttribute('aria-current',j===index?'step':'false')
+  })
+}
+steps.forEach(([title],i)=>{
+  let button=document.createElement('button')
+  button.setAttribute('aria-label',title)
+  button.onclick=()=>show(i)
+  el('nav').append(button)
+})
+el('#next').onclick=()=>show(index+1)
+el('#prev').onclick=()=>show(index-1)
+onkeydown=e=>{
+  if(e.key==='ArrowRight')show(index+1)
+  if(e.key==='ArrowLeft')show(index-1)
+}
+show(0)
+</script></html>
